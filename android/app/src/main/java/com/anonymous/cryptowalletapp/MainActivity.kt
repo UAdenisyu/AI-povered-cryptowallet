@@ -1,4 +1,4 @@
-package com.cryptowalletapp
+package com.anonymous.cryptowalletapp
 
 import android.os.Build
 import android.os.Bundle

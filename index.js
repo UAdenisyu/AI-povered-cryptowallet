@@ -1,3 +1,8 @@
+// Polyfills must be imported before anything else
+import './src/shims/tslib';
+import 'react-native-get-random-values';
+import '@walletconnect/react-native-compat';
+
 import { registerRootComponent } from 'expo';
 
 import App from './App';
