@@ -5,13 +5,29 @@ const { wrapWithReanimatedMetroConfig } = require('react-native-reanimated/metro
 const config = getDefaultConfig(__dirname, { isCSSEnabled: true });
 config.resolver.sourceExts.push('cjs', 'mjs');
 
-// Custom resolution function for tslib specifically
+// Get jose browser build path
+const joseDir = path.dirname(require.resolve('jose/package.json'));
+const joseBrowserPath = path.join(joseDir, 'dist', 'browser', 'index.js');
+
+// Custom resolution function for tslib and jose
 const originalResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-    if (moduleName === 'tslib' || moduleName.endsWith('/tslib')) return {
-        filePath: path.resolve(__dirname, './node_modules/tslib/tslib.js'),
-        type: 'sourceFile',
-    };
+    // Redirect tslib to the root node_modules
+    if (moduleName === 'tslib' || moduleName.endsWith('/tslib')) {
+        return {
+            filePath: path.resolve(__dirname, './node_modules/tslib/tslib.js'),
+            type: 'sourceFile',
+        };
+    }
+
+    // Redirect jose to browser build
+    if (moduleName === 'jose') {
+        return {
+            filePath: joseBrowserPath,
+            type: 'sourceFile',
+        };
+    }
+
     if (originalResolveRequest) return originalResolveRequest(context, moduleName, platform);
     return context.resolveRequest(context, moduleName, platform);
 };
